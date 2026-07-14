@@ -1,0 +1,33 @@
+name: dotnet-sdk-transport
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download and extract .NET 8 SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dotnet
+          curl -fsSL https://builds.dotnet.microsoft.com/dotnet/Sdk/8.0.413/dotnet-sdk-8.0.413-linux-x64.tar.gz -o dotnet-sdk.tar.gz
+          tar -xzf dotnet-sdk.tar.gz -C dotnet
+          rm dotnet-sdk.tar.gz
+      - name: Repack as zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dotnet
+          zip -qr ../dotnet-sdk-8.0.413-linux-x64.zip .
+      - name: Upload SDK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-sdk-8.0.413-linux-x64
+          path: dotnet-sdk-8.0.413-linux-x64.zip
+          compression-level: 0
+          retention-days: 1
